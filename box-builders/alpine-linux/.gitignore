@@ -1,0 +1,8 @@
+.packer.lock.hcl
+.vagrant/
+packer_cache/
+packer/http/rootkey
+packer/http/vagrant.pub
+output/
+output-alpine/
+output-virtualbox-iso/

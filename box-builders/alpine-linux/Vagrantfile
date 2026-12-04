@@ -1,0 +1,12 @@
+Vagrant.configure("2") do |config|
+  config.vm.box = "alpine-virtualbox"
+  config.vm.box_check_update = false
+  config.ssh.username = "vagrant"
+  config.ssh.shell = "/bin/ash"
+
+  config.vm.provider "virtualbox" do |vb|
+    vb.name = "alpine-vagrant"
+    vb.memory = 512
+    vb.cpus = 1
+  end
+end

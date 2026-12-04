@@ -2,12 +2,12 @@
 
 Dieses Vagrant-Projekt startet einen K3s-Master (`master`) und zwei Worker
 (`slave1`, `slave2`) in VirtualBox. Als Basis dient die lokale Box
-`../kubernetes-cluster-alpine-linux/output/alpine-virtualbox.box`.
+`box-builders/alpine-linux/output/alpine-virtualbox.box`.
 
 ## Voraussetzungen
 
 - VirtualBox und Vagrant
-- Die Alpine-Box wurde im benachbarten `kubernetes-cluster-alpine-linux`-Projekt
+- Die Alpine-Box wurde im Unterverzeichnis `box-builders\alpine-linux`
   gebaut und liegt unter `output\alpine-virtualbox.box`.
 - Internetzugang in den VMs zum Herunterladen von K3s
 

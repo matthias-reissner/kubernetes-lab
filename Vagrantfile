@@ -9,7 +9,7 @@ Vagrant.configure("2") do |config|
 
   config.vm.box = "alpine-virtualbox"
   config.vm.box_url = File.expand_path(
-    "../kubernetes-cluster-alpine-linux/output/alpine-virtualbox.box",
+    "box-builders/alpine-linux/output/alpine-virtualbox.box",
     __dir__
   )
   config.vm.box_check_update = false

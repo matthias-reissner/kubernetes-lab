@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101812">
+  <meta name="description" content="Ein kompakter K3s-Cluster mit Alpine Linux, Vagrant und VirtualBox.">
+  <title>Alpine K3s — Kubernetes im Mini-Format</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101812;
+      --surface: #17231b;
+      --surface-raised: #1d2b21;
+      --text: #f0f3e8;
+      --muted: #a5b2a1;
+      --line: #304135;
+      --green: #b7f36b;
+      --green-dark: #192613;
+      --blue: #8eddd1;
+      --mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+      font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 82% 4%, rgb(183 243 107 / 9%), transparent 34rem),
+        var(--bg);
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .shell {
+      width: min(1120px, calc(100% - 48px));
+      margin-inline: auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 78px;
+      border-bottom: 1px solid rgb(165 178 161 / 14%);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border: 1px solid rgb(183 243 107 / 35%);
+      border-radius: 9px;
+      background: rgb(183 243 107 / 10%);
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+
+    .nav {
+      display: flex;
+      gap: 28px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .nav a {
+      text-decoration: none;
+      transition: color .2s ease;
+    }
+
+    .nav a:hover,
+    .nav a:focus-visible {
+      color: var(--green);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      align-items: center;
+      gap: 58px;
+      padding-block: 84px 76px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 20px;
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 14px rgb(183 243 107 / 65%);
+      content: "";
+    }
+
+    h1 {
+      max-width: 620px;
+      margin: 0;
+      font-size: clamp(42px, 6vw, 72px);
+      font-weight: 650;
+      letter-spacing: -.065em;
+      line-height: .99;
+    }
+
+    h1 span {
+      color: var(--green);
+    }
+
+    .hero-copy {
+      max-width: 510px;
+      margin: 22px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.75;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 17px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: var(--green);
+      color: #172111;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform .2s ease, background .2s ease;
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+      background: #c8ff85;
+    }
+
+    .button.secondary {
+      border-color: var(--line);
+      background: transparent;
+      color: var(--text);
+    }
+
+    .button.secondary:hover {
+      background: var(--surface);
+    }
+
+    .stack-note {
+      margin: 22px 0 0;
+      color: #829083;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .diagram {
+      position: relative;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgb(29 43 33 / 90%), rgb(19 29 22 / 95%));
+      box-shadow: 0 30px 90px rgb(0 0 0 / 20%);
+    }
+
+    .diagram::before {
+      position: absolute;
+      z-index: -1;
+      inset: -18px;
+      border: 1px solid rgb(183 243 107 / 8%);
+      border-radius: 22px;
+      content: "";
+    }
+
+    .diagram-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 19px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .diagram-title {
+      margin: 0;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .demo-badge {
+      padding: 6px 9px;
+      border: 1px solid rgb(142 221 209 / 24%);
+      border-radius: 99px;
+      color: var(--blue);
+      font-family: var(--mono);
+      font-size: 10px;
+    }
+
+    .master-card {
+      position: relative;
+      width: min(100%, 270px);
+      margin: 22px auto 0;
+    }
+
+    .node {
+      padding: 15px 16px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgb(16 24 18 / 70%);
+    }
+
+    .node.master {
+      border-color: rgb(183 243 107 / 40%);
+      background: linear-gradient(120deg, rgb(183 243 107 / 9%), rgb(16 24 18 / 80%));
+    }
+
+    .node-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .node-role {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .node.master .node-role {
+      color: var(--green);
+    }
+
+    .node-name {
+      margin-top: 8px;
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -.02em;
+    }
+
+    .node-ip {
+      margin-top: 6px;
+      color: #8c9a8d;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .node-mark {
+      display: grid;
+      width: 29px;
+      height: 29px;
+      place-items: center;
+      border: 1px solid rgb(183 243 107 / 22%);
+      border-radius: 8px;
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .node.worker .node-mark {
+      border-color: rgb(142 221 209 / 22%);
+      color: var(--blue);
+    }
+
+    .connector {
+      width: 1px;
+      height: 34px;
+      margin-inline: auto;
+      background: linear-gradient(var(--green), rgb(142 221 209 / 70%));
+    }
+
+    .worker-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .worker-grid .node {
+      padding: 13px;
+    }
+
+    .worker-grid .node-name {
+      font-size: 14px;
+    }
+
+    .diagram-foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 18px;
+      padding-top: 15px;
+      border-top: 1px solid var(--line);
+      color: #8c9a8d;
+      font-family: var(--mono);
+      font-size: 10px;
+    }
+
+    .section {
+      padding-block: 68px;
+      border-top: 1px solid rgb(165 178 161 / 14%);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .section-kicker {
+      margin: 0 0 10px;
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(26px, 3.5vw, 38px);
+      font-weight: 620;
+      letter-spacing: -.05em;
+    }
+
+    .section-intro {
+      max-width: 390px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .feature {
+      min-height: 174px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--surface);
+    }
+
+    .feature-number {
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .feature h3 {
+      margin: 20px 0 8px;
+      font-size: 16px;
+      letter-spacing: -.02em;
+    }
+
+    .feature p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .start-grid {
+      display: grid;
+      grid-template-columns: 1fr .8fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .terminal {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #0c130e;
+    }
+
+    .terminal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+      border-bottom: 1px solid #26342a;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10px;
+    }
+
+    .terminal-dots {
+      display: inline-flex;
+      gap: 5px;
+    }
+
+    .terminal-dots i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #53604f;
+    }
+
+    .terminal-dots i:first-child {
+      background: #cf7b68;
+    }
+
+    .terminal-dots i:nth-child(2) {
+      background: #d7b76c;
+    }
+
+    .terminal-dots i:nth-child(3) {
+      background: #83b979;
+    }
+
+    pre {
+      overflow-x: auto;
+      margin: 0;
+      padding: 19px 20px;
+      color: #d9e3d4;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 2;
+    }
+
+    pre code {
+      font-family: inherit;
+    }
+
+    .prompt {
+      color: var(--green);
+    }
+
+    .copy-button {
+      border: 0;
+      background: transparent;
+      color: var(--blue);
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .copy-button:hover,
+    .copy-button:focus-visible {
+      color: var(--green);
+    }
+
+    .setup-note {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--surface);
+    }
+
+    .setup-note h3 {
+      margin: 0 0 11px;
+      font-size: 16px;
+      letter-spacing: -.02em;
+    }
+
+    .setup-note p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.75;
+    }
+
+    .requirements {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 17px;
+    }
+
+    .requirements span {
+      padding: 7px 9px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: #c3d0c0;
+      font-family: var(--mono);
+      font-size: 10px;
+    }
+
+    .notice {
+      display: flex;
+      gap: 12px;
+      margin-top: 22px;
+      padding: 15px 17px;
+      border: 1px solid rgb(142 221 209 / 18%);
+      border-radius: 9px;
+      background: rgb(142 221 209 / 5%);
+      color: #b6c8c0;
+      font-size: 11px;
+      line-height: 1.65;
+    }
+
+    .notice strong {
+      flex: 0 0 auto;
+      color: var(--blue);
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      padding-block: 22px;
+      border-top: 1px solid rgb(165 178 161 / 14%);
+      color: #829083;
+      font-family: var(--mono);
+      font-size: 10px;
+    }
+
+    @media (max-width: 800px) {
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 48px;
+        padding-block: 68px 62px;
+      }
+
+      .diagram {
+        width: min(100%, 540px);
+        margin-inline: auto;
+      }
+
+      .start-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .shell {
+        width: min(100% - 32px, 1120px);
+      }
+
+      .topbar {
+        min-height: 68px;
+      }
+
+      .nav {
+        gap: 14px;
+        font-size: 11px;
+      }
+
+      .hero {
+        padding-block: 56px 48px;
+      }
+
+      .hero-copy {
+        font-size: 14px;
+      }
+
+      .diagram {
+        padding: 17px;
+      }
+
+      .worker-grid {
+        gap: 8px;
+      }
+
+      .worker-grid .node {
+        padding: 11px;
+      }
+
+      .section {
+        padding-block: 48px;
+      }
+
+      .section-heading {
+        align-items: start;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .feature-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .feature {
+        min-height: auto;
+      }
+
+      .feature h3 {
+        margin-top: 14px;
+      }
+
+      .diagram-foot {
+        font-size: 9px;
+      }
+
+      footer {
+        flex-direction: column;
+        gap: 8px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell topbar" id="top">
+    <a class="brand" href="#top" aria-label="Alpine K3s Startseite">
+      <span class="brand-mark" aria-hidden="true">ak</span>
+      <span>alpine-k3s<span style="color: var(--green)">/</span>lab</span>
+    </a>
+    <nav class="nav" aria-label="Hauptnavigation">
+      <a href="#aufbau">Aufbau</a>
+      <a href="#start">Schnellstart</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="shell hero" aria-labelledby="hero-title">
+      <div>
+        <p class="eyebrow">Kubernetes im Mini-Format</p>
+        <h1 id="hero-title">Ein kleines Cluster.<br><span>Ein klarer Einstieg.</span></h1>
+        <p class="hero-copy">
+          Drei Alpine-Linux-VMs, orchestriert mit K3s und gestartet per Vagrant.
+          Ein kompaktes Homelab zum Lernen, Ausprobieren und Erweitern.
+        </p>
+        <div class="actions">
+          <a class="button" href="#start">Cluster starten <span aria-hidden="true">&nbsp;↓</span></a>
+          <a class="button secondary" href="#aufbau">Aufbau ansehen</a>
+        </div>
+        <p class="stack-note">ALPINE LINUX&nbsp; / &nbsp;K3S&nbsp; / &nbsp;VAGRANT&nbsp; / &nbsp;VIRTUALBOX</p>
+      </div>
+
+      <div class="diagram" aria-label="Schematischer Cluster-Aufbau">
+        <div class="diagram-head">
+          <p class="diagram-title">Cluster-Topologie</p>
+          <span class="demo-badge">Projektkonfiguration</span>
+        </div>
+        <div class="master-card">
+          <article class="node master">
+            <div class="node-top">
+              <span class="node-role">K3s Server</span>
+              <span class="node-mark" aria-hidden="true">M</span>
+            </div>
+            <div class="node-name">master</div>
+            <div class="node-ip">192.168.56.10 · 2 GB RAM</div>
+          </article>
+        </div>
+        <div class="connector" aria-hidden="true"></div>
+        <div class="worker-grid">
+          <article class="node worker">
+            <div class="node-top">
+              <span class="node-role">Agent</span>
+              <span class="node-mark" aria-hidden="true">01</span>
+            </div>
+            <div class="node-name">slave1</div>
+            <div class="node-ip">192.168.56.11</div>
+          </article>
+          <article class="node worker">
+            <div class="node-top">
+              <span class="node-role">Agent</span>
+              <span class="node-mark" aria-hidden="true">02</span>
+            </div>
+            <div class="node-name">slave2</div>
+            <div class="node-ip">192.168.56.12</div>
+          </article>
+        </div>
+        <div class="diagram-foot">
+          <span>3 virtuelle Maschinen</span>
+          <span>Host-only Netzwerk</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="aufbau" aria-labelledby="aufbau-title">
+      <div class="shell">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Klein, aber vollständig</p>
+            <h2 id="aufbau-title">Alles fürs lokale Cluster-Lab.</h2>
+          </div>
+          <p class="section-intro">
+            Eine nachvollziehbare Basis für Kubernetes-Experimente direkt auf dem eigenen Rechner.
+          </p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature">
+            <span class="feature-number">01 / LEICHTGEWICHTIG</span>
+            <h3>Alpine Linux + K3s</h3>
+            <p>Schlanke Alpine-VMs bilden die Grundlage. K3s bringt Kubernetes kompakt auf die drei Knoten.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-number">02 / WIEDERHOLBAR</span>
+            <h3>Ein Befehl zum Start</h3>
+            <p>Vagrant erstellt und provisioniert Master und Worker mit festen Adressen im privaten Netzwerk.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-number">03 / LOKAL</span>
+            <h3>Dein eigenes Testfeld</h3>
+            <p>VirtualBox hält das Lab lokal. Starte, prüfe und entferne die VMs nach Bedarf.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="start" aria-labelledby="start-title">
+      <div class="shell">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">In wenigen Schritten</p>
+            <h2 id="start-title">Vom Klon zum Cluster.</h2>
+          </div>
+          <p class="section-intro">
+            Die Alpine-Box wird im Projekt mitgebaut. Danach übernimmt Vagrant den Rest.
+          </p>
+        </div>
+        <div class="start-grid">
+          <div class="terminal">
+            <div class="terminal-head">
+              <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>PowerShell · Projektverzeichnis</span>
+              <button class="copy-button" id="copy-command" type="button">Kopieren</button>
+            </div>
+            <pre><code><span class="prompt">PS&gt;</span> vagrant up
+<span class="prompt">PS&gt;</span> vagrant ssh master -c "sudo k3s kubectl get nodes -o wide"</code></pre>
+          </div>
+          <aside class="setup-note">
+            <h3>Was du brauchst</h3>
+            <p>VirtualBox und Vagrant. Für den Download von K3s benötigen die VMs Internetzugang.</p>
+            <div class="requirements">
+              <span>Master · 2 GB</span>
+              <span>Worker · je 1 GB</span>
+              <span>3 VMs</span>
+            </div>
+          </aside>
+        </div>
+        <div class="notice" role="note">
+          <strong>Hinweis</strong>
+          <span>Diese GitHub-Pages-Seite ist eine statische Projektdemo. Sie zeigt die konfigurierte Topologie, aber keinen Live-Status laufender VMs.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell">
+    <span>ALPINE K3S LAB</span>
+    <span>Ein lokales Lernprojekt · Alpine Linux / K3s / Vagrant</span>
+  </footer>
+
+  <script>
+    const copyButton = document.querySelector("#copy-command");
+    const command = 'vagrant up\nvagrant ssh master -c "sudo k3s kubectl get nodes -o wide"';
+
+    copyButton.addEventListener("click", async () => {
+      const originalLabel = "Kopieren";
+
+      try {
+        await navigator.clipboard.writeText(command);
+        copyButton.textContent = "Kopiert!";
+      } catch {
+        copyButton.textContent = "Bitte manuell kopieren";
+      }
+
+      window.setTimeout(() => {
+        copyButton.textContent = originalLabel;
+      }, 2200);
+    });
+  </script>
+</body>
+</html>
